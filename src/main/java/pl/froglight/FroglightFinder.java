@@ -38,6 +38,19 @@ public class FroglightFinder implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+                KeyBinding key = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "Włącz/wyłącz FrogFinder", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G,
+                KeyBinding.Category.create(Identifier.of("froglightfinder", "main"))));
+
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (key.wasPressed()) {
+                if (client.player == null) continue;
+                enabled = !enabled;
+                reset();
+                client.player.sendMessage(Text.literal(
+                        "FrogFinder: " + (enabled ? "włączony" : "wyłączony")), true);
+            }
+        });
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registry) -> dispatcher.register(
